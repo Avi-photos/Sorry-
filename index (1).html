@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sorry, Avika</title>
+<meta name="claude:search" content="A cute interactive apology page for Avika. Rub a polaroid photo to develop it, open little make-up coupons, and choose whether to forgive. Pink and plum, with a hand-drawn face that cheers up.">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#ffd9e2;--ink:#4a1d3a;--card:#fff;--hot:#e8477a;--soft:#ffeef2;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2b1023;--ink:#ffe3ec;--card:#451b37;--hot:#ff739d;--soft:#5a2649}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2b1023;--ink:#ffe3ec;--card:#451b37;--hot:#ff739d;--soft:#5a2649}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:28px 18px 48px}
+h1,h2{font-family:Gaegu,cursive;line-height:1.1;margin:0 0 12px}
+h1{font-size:2.8rem}h2{font-size:2rem;margin-top:44px}
+.photo{background:#fff;color:#4a1d3a;padding:14px 14px 8px;transform:rotate(-3deg);box-shadow:0 14px 30px #0003;width:min(300px,100%);margin:18px auto}
+.frame{position:relative;aspect-ratio:1;background:#ffc2d1;touch-action:none}
+svg,canvas{position:absolute;inset:0;width:100%;height:100%}
+canvas{cursor:pointer;transition:opacity .6s}
+.photo p{font:700 1.5rem Gaegu,cursive;margin:8px 0 0}
+button{font:700 1rem Nunito,system-ui,sans-serif;border:0;border-radius:99px;padding:12px 22px;background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.coupon{display:block;width:100%;margin:10px 0;border:2px dashed var(--hot);border-radius:14px}
+.coupon.on{background:var(--soft)}
+#yes{background:var(--hot);color:#2b1023;transition:font-size .2s,padding .2s}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+#msg{font:700 1.5rem Gaegu,cursive;min-height:2.4em}
+.h{position:fixed;top:-40px;font-size:24px;pointer-events:none;animation:f 3s linear forwards}
+@keyframes f{to{transform:translateY(110vh) rotate(200deg)}}
+@media(prefers-reduced-motion:reduce){.h{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Avika, I’m really sorry</h1>
+<p>I took a picture of how I feel. Rub it with your finger to develop it.</p>
+<div class="photo">
+<div class="frame">
+<svg viewBox="0 0 100 100" role="img" aria-label="A little bear with a heart">
+<g fill="#b9785a"><circle cx="27" cy="27" r="13"/><circle cx="73" cy="27" r="13"/><circle cx="50" cy="52" r="33"/></g>
+<ellipse cx="50" cy="64" rx="16" ry="12" fill="#f6d5bd"/>
+<g fill="#3a1a12"><circle cx="37" cy="47" r="4"/><circle cx="63" cy="47" r="4"/><ellipse cx="50" cy="59" rx="4" ry="3"/></g>
+<path id="mouth" d="M43 72Q50 65 57 72" fill="none" stroke="#3a1a12" stroke-width="2" stroke-linecap="round"/>
+<path id="tear" d="M36 53q-5 8 0 10q5-2 0-10" fill="#6cc4f5"/>
+<path d="M50 99C25 84 34 71 50 80C66 71 75 84 50 99" fill="#e8477a"/>
+</svg>
+<canvas width="300" height="300" tabindex="0" aria-label="Develop the photo"></canvas>
+</div>
+<p id="cap">rub me</p>
+</div>
+
+<h2>Make-up coupons</h2>
+<p>Tap to claim. They never expire.</p>
+<button class="coupon">🍦 One dessert date, your pick</button>
+<button class="coupon">📸 A photoshoot where you’re the star</button>
+<button class="coupon">👂 One long talk where I just listen</button>
+
+<h2>Will you forgive me?</h2>
+<div class="row"><button id="yes">Yes, I forgive you</button><button id="no">Not yet</button></div>
+<p id="msg" aria-live="polite"></p>
+<p>Love, Avi</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),x=c.getContext('2d');
+x.fillStyle='#3d2a36';x.fillRect(0,0,300,300);
+let n=0,done=false;
+function develop(){done=true;c.style.opacity=0;c.style.pointerEvents='none';$('#cap').textContent='me without your smile'}
+c.onpointermove=c.onpointerdown=e=>{if(done)return;const r=c.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc((e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height,34,0,7);x.fill();if(++n>30)develop()};
+c.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')develop()};
+document.querySelectorAll('.coupon').forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');b.textContent+=' ✓ claimed'});
+let k=0;
+const lines=['That’s okay. I still mean it.','I understand. I’ll do better.','Take all the time you need. I’m here.'];
+$('#no').onclick=()=>{$('#msg').textContent=lines[Math.min(k,2)];if(++k<4){$('#yes').style.fontSize=1+k*.12+'rem'}};
+$('#yes').onclick=()=>{develop();$('#mouth').setAttribute('d','M41 68Q50 79 59 68');$('#tear').style.display='none';$('#cap').textContent='me right now';$('#msg').textContent='Thank you, Avika. I love you 💗';$('#no').hidden=true;
+for(let i=0;i<40;i++){const h=document.createElement('span');h.className='h';h.textContent=['💗','🌸','✨'][i%3];h.style.left=Math.random()*95+'vw';h.style.animationDelay=Math.random()*1.5+'s';document.body.append(h);setTimeout(()=>h.remove(),5000)}
+$('.photo').scrollIntoView({behavior:'smooth',block:'center'})};
+</script>
+</body>
+</html>
